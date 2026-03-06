@@ -1,0 +1,26 @@
+package:
+  name: monitor-dashboard
+  dependencies:
+    - prelude
+    - effect
+    - aff
+    - halogen
+    - web-html
+    - web-dom
+    - maybe
+    - either
+    - arrays
+    - foldable-traversable
+    - argonaut
+    - argonaut-codecs
+    - strings
+    - integers
+  bundle:
+    module: Main
+    outfile: dist/index.js
+    platform: browser
+    type: app
+
+workspace:
+  packageSet:
+    registry: 72.1.0

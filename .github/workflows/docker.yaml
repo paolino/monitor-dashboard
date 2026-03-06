@@ -1,0 +1,33 @@
+name: Docker
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: paolino/dev-assets/setup-nix@v0.0.1
+        with:
+          cachix-auth-token: "${{ secrets.CACHIX_AUTH_TOKEN }}"
+
+      - name: Build Docker image
+        run: nix build .#docker --quiet
+
+      - name: Load and push
+        run: |
+          docker load < result
+          TAG=$(nix eval .#imageTag --raw)
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push ghcr.io/paolino/monitor-dashboard:$TAG
+          docker tag ghcr.io/paolino/monitor-dashboard:$TAG ghcr.io/paolino/monitor-dashboard:latest
+          docker push ghcr.io/paolino/monitor-dashboard:latest
